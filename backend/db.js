@@ -2,19 +2,19 @@ const mysql = require('mysql2');
 require('dotenv').config();
 
 const pool = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: 'rophine_lms',
+    database: process.env.DB_NAME,
+    port: process.env.DB_PORT,
+    ssl: {
+        rejectUnauthorized: false // This is required for Aiven cloud databases
+    },
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
 });
 
 const promisePool = pool.promise();
-
-promisePool.query('SELECT 1')
-    .then(() => console.log('✅ Connected to MySQL Database!'))
-    .catch(err => console.error('❌ Database connection failed:', err.message));
 
 module.exports = promisePool;

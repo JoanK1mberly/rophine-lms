@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', fetchMyBooks);
 
 async function fetchMyBooks() {
     try {
-        const response = await fetch(`http://localhost:5000/api/transactions/my-books/${user.id}`);
+        const response = await fetch(`https://rophine-lms.onrender.com/api/transactions/my-books/${user.id}`);
         const books = await response.json();
         
         const tbody = document.querySelector('#myBooksTable tbody');
@@ -54,7 +54,7 @@ async function searchBooks() {
     }
 
     try {
-        const response = await fetch(`http://localhost:5000/api/books/search?q=${query}`);
+        const response = await fetch(`https://rophine-lms.onrender.com/api/books/search?q=${query}`);
         const books = await response.json();
 
         resultsDiv.innerHTML = ''; // Clear previous results

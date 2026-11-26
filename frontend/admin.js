@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => { fetchBooks(); fetchActiveL
 
 async function fetchBooks() {
     try {
-        const response = await fetch('http://localhost:5000/api/books');
+        const response = await fetch('https://rophine-lms.onrender.com/api/books');
         const books = await response.json();
         
         const tbody = document.querySelector('#booksTable tbody');
@@ -51,7 +51,7 @@ async function addBook() {
     }
 
     try {
-        const response = await fetch('http://localhost:5000/api/books', {
+        const response = await fetch('https://rophine-lms.onrender.com/api/books', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title, author, isbn, total_copies })
@@ -85,7 +85,7 @@ async function issueBook() {
     }
 
     try {
-        const response = await fetch('http://localhost:5000/api/transactions/issue', {
+        const response = await fetch('https://rophine-lms.onrender.com/api/transactions/issue', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ student_email, book_id })
@@ -127,7 +127,7 @@ async function returnBook() {
     }
 
     try {
-        const response = await fetch(`http://localhost:5000/api/transactions/return/${transaction_id}`, {
+        const response = await fetch(`https://rophine-lms.onrender.com/api/transactions/return/${transaction_id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' }
         });
@@ -149,7 +149,7 @@ async function returnBook() {
 
 async function fetchActiveLoans() {
     try {
-        const response = await fetch('http://localhost:5000/api/transactions/active');
+        const response = await fetch('https://rophine-lms.onrender.com/api/transactions/active');
         const loans = await response.json();
         
         const tbody = document.querySelector('#activeLoansTable tbody');
