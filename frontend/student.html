@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Rophine LMS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { display: block; background: #f4f7f6; height: auto; }
+        .navbar { 
+            background: #0f172a; color: white; padding: 15px 30px; 
+            display: flex; justify-content: space-between; align-items: center; 
+        }
+        .container { 
+            max-width: 1000px; margin: 30px auto; padding: 20px; 
+            background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; color: #0f172a; }
+        .btn { 
+            padding: 10px 15px; background: #ec4899; color: white; 
+            border: none; border-radius: 5px; cursor: pointer; font-weight: bold; 
+        }
+        .btn:hover { background: #db2777; }
+        .logout-btn { background: #ef4444; margin: 0; }
+        .logout-btn:hover { background: #dc2626; }
+        .overdue { color: #dc2626; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>Rophine Student Portal</h2>
+        <button onclick="logout()" class="btn logout-btn">Logout</button>
+    </div>
+
+    <div class="container">
+        <h3 style="color: #0f172a;" id="welcomeMessage">Welcome!</h3>
+        <p>Here are the books you currently have borrowed:</p>
+    <div style="margin-bottom: 30px; background: #f9f9f9; padding: 20px; border-radius: 5px; border-left: 4px solid #ec4899;">
+            <h4>Search the Library Catalog</h4>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="searchInput" placeholder="Search by book title or author..." style="flex: 1; margin-bottom: 0;">
+                <button class="btn" onclick="searchBooks()" style="margin-bottom: 0;">Search</button>
+            </div>
+            <div id="searchResults" style="margin-top: 20px;"></div>
+        </div>
+    
+        <table id="myBooksTable">
+            <thead>
+                <tr>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="student.js"></script>
+</body>
+</html>

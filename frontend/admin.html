@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Rophine LMS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { display: block; background: #f4f7f6; height: auto; }
+        .navbar { 
+            background: #0f172a; color: white; padding: 15px 30px; 
+            display: flex; justify-content: space-between; align-items: center; 
+        }
+        .container { 
+            max-width: 1000px; margin: 30px auto; padding: 20px; 
+            background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; color: #0f172a; }
+        .btn { 
+            padding: 10px 15px; background: #ec4899; color: white; 
+            border: none; border-radius: 5px; cursor: pointer; margin-bottom: 20px; 
+            font-weight: bold; margin-right: 10px;
+        }
+        .btn:hover { background: #db2777; }
+        .btn-blue { background: #0f172a; }
+        .btn-blue:hover { background: #1e3a8a; }
+        .btn-grey { background: #4b5563; }
+        .btn-grey:hover { background: #374151; }
+        .logout-btn { background: #ef4444; margin: 0; }
+        .logout-btn:hover { background: #dc2626; }
+        input { padding: 10px; margin-bottom: 10px; width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>Rophine Admin Dashboard</h2>
+        <button onclick="logout()" class="btn logout-btn">Logout</button>
+    </div>
+
+    <div class="container">
+        <h3 style="color: #0f172a;">Manage Library Books</h3>
+        
+        <div>
+            <button class="btn" onclick="toggleAddBookForm()">+ Add New Book</button>
+            <button class="btn btn-blue" onclick="toggleIssueBookForm()">Issue Book to Student</button>
+            <button class="btn btn-grey" onclick="toggleReturnBookForm()">Return a Book</button>
+        </div>
+
+        <div id="addBookForm" style="display: none; background: #f9f9f9; padding: 20px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #ec4899;">
+            <h4>Add a Book</h4>
+            <input type="text" id="title" placeholder="Book Title">
+            <input type="text" id="author" placeholder="Author">
+            <input type="text" id="isbn" placeholder="ISBN Number">
+            <input type="number" id="copies" placeholder="Total Copies">
+            <button class="btn" onclick="addBook()">Save Book</button>
+        </div>
+
+        <div id="issueBookForm" style="display: none; background: #f9f9f9; padding: 20px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #0f172a;">
+            <h4>Issue a Book</h4>
+            <input type="email" id="studentEmail" placeholder="Student's Email Address">
+            <input type="number" id="bookId" placeholder="Book ID (e.g., 1, 2)">
+            <button class="btn btn-blue" onclick="issueBook()">Issue Book</button>
+        </div>
+
+        <div id="returnBookForm" style="display: none; background: #f9f9f9; padding: 20px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #4b5563;">
+            <h4>Return a Book</h4>
+            <input type="number" id="returnTransId" placeholder="Transaction ID">
+            <button class="btn btn-grey" onclick="returnBook()">Process Return</button>
+        </div>
+
+        <table id="booksTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Available Copies</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+            <hr style="margin: 40px 0; border: 1px solid #ddd;">
+        
+        <h3 style="color: #0f172a;">Active Loans (Issued Books)</h3>
+        <p style="margin-bottom: 15px; font-size: 14px;">Use the Transaction ID below to process a return.</p>
+        <table id="activeLoansTable">
+            <thead>
+                <tr>
+                    <th>Trans. ID</th>
+                    <th>Student Name</th>
+                    <th>Student Email</th>
+                    <th>Book Title</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    <script src="admin.js"></script>
+</body>
+</html>
