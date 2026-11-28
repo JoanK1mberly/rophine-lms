@@ -120,7 +120,7 @@ app.post('/api/transactions/issue', async (req, res) => {
         due_date = due_date.toISOString().slice(0, 10);
 
         await db.query(
-            'INSERT INTO Transactions (user_id, book_id, issue_date, due_date, status) VALUES (?, ?, ?, ?, "Issued")',
+            "INSERT INTO Transactions (user_id, book_id, issue_date, due_date, status) VALUES (?, ?, ?, ?, 'Issued')",
             [user_id, book_id, issue_date, due_date]
         );
 
@@ -131,6 +131,7 @@ app.post('/api/transactions/issue', async (req, res) => {
         console.error(error);
         res.status(500).json({ message: "Server error while issuing book" });
     }
+});
 });
 app.get('/api/transactions/my-books/:user_id', async (req, res) => {
     try {

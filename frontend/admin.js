@@ -3,12 +3,29 @@ if (!user || user.role !== 'Admin') {
     window.location.href = 'index.html'; 
 }
 
-document.addEventListener('DOMContentLoaded', () => { fetchBooks(); fetchActiveLoans(); });
+async function handleApiResponse(response) {
+    if (!response.ok) {
+        let errorMessage = `Server error (Status: ${response.status})`;
+        try {
+            const errorData = await response.json();
+            errorMessage = errorData.message || errorData.error || errorMessage;
+        } catch (e) {
+            console.error("Could not parse error response as JSON.");
+        }
+        throw new Error(errorMessage);
+    }
+    return response.json();
+}
+
+document.addEventListener('DOMContentLoaded', () => { 
+    fetchBooks(); 
+    fetchActiveLoans(); 
+});
 
 async function fetchBooks() {
     try {
         const response = await fetch('https://rophine-lms.onrender.com/api/books');
-        const books = await response.json();
+        const books = await handleApiResponse(response);
         
         const tbody = document.querySelector('#booksTable tbody');
         tbody.innerHTML = ''; 
@@ -34,11 +51,6 @@ function toggleAddBookForm() {
     form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
 }
 
-function toggleIssueBookForm() {
-    const form = document.getElementById('issueBookForm');
-    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
-}
-
 async function addBook() {
     const title = document.getElementById('title').value;
     const author = document.getElementById('author').value;
@@ -57,22 +69,24 @@ async function addBook() {
             body: JSON.stringify({ title, author, isbn, total_copies })
         });
 
-        const data = await response.json();
+        await handleApiResponse(response);
 
-        if (response.ok) {
-            alert("Book added successfully!");
-            document.getElementById('addBookForm').style.display = 'none';
-            document.getElementById('title').value = '';
-            document.getElementById('author').value = '';
-            document.getElementById('isbn').value = '';
-            document.getElementById('copies').value = '';
-            fetchBooks(); 
-        } else {
-            alert(data.message);
-        }
+        alert("Book added successfully!");
+        document.getElementById('addBookForm').style.display = 'none';
+        document.getElementById('title').value = '';
+        document.getElementById('author').value = '';
+        document.getElementById('isbn').value = '';
+        document.getElementById('copies').value = '';
+        fetchBooks(); 
     } catch (error) {
         console.error("Error adding book:", error);
+        alert(error.message); 
     }
+}
+
+function toggleIssueBookForm() {
+    const form = document.getElementById('issueBookForm');
+    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
 }
 
 async function issueBook() {
@@ -91,26 +105,18 @@ async function issueBook() {
             body: JSON.stringify({ student_email, book_id })
         });
 
-        const data = await response.json();
+        const data = await handleApiResponse(response);
 
-        if (response.ok) {
-            alert(`Book issued successfully! Due date is ${data.due_date}`);
-            document.getElementById('issueBookForm').style.display = 'none';
-            document.getElementById('studentEmail').value = '';
-            document.getElementById('bookId').value = '';
-            fetchBooks(); 
-        } else {
-            alert(data.message);
-        }
+        alert(`Book issued successfully! Due date is ${data.due_date}`);
+        document.getElementById('issueBookForm').style.display = 'none';
+        document.getElementById('studentEmail').value = '';
+        document.getElementById('bookId').value = '';
+        fetchBooks(); 
+        fetchActiveLoans(); 
     } catch (error) {
         console.error("Error issuing book:", error);
+        alert(error.message); 
     }
-}
-
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
 }
 
 function toggleReturnBookForm() {
@@ -132,25 +138,23 @@ async function returnBook() {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        const data = await response.json();
+        await handleApiResponse(response);
 
-        if (response.ok) {
-            alert("Book returned successfully! Available stock updated.");
-            document.getElementById('returnBookForm').style.display = 'none';
-            document.getElementById('returnTransId').value = '';
-            fetchBooks();
-            } else {
-            alert(data.message);
-        }
+        alert("Book returned successfully! Available stock updated.");
+        document.getElementById('returnBookForm').style.display = 'none';
+        document.getElementById('returnTransId').value = '';
+        fetchBooks();
+        fetchActiveLoans(); 
     } catch (error) {
         console.error("Error returning book:", error);
+        alert(error.message);
     }
 }
 
 async function fetchActiveLoans() {
     try {
         const response = await fetch('https://rophine-lms.onrender.com/api/transactions/active');
-        const loans = await response.json();
+        const loans = await handleApiResponse(response);
         
         const tbody = document.querySelector('#activeLoansTable tbody');
         tbody.innerHTML = ''; 
@@ -174,4 +178,10 @@ async function fetchActiveLoans() {
     } catch (error) {
         console.error("Error loading active loans:", error);
     }
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'index.html';
 }

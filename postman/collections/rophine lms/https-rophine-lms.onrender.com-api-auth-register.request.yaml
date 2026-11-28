@@ -1,0 +1,55 @@
+$kind: http-request
+name: https://rophine-lms.onrender.com/api/auth/register
+description: ""
+url: https://rophine-lms.onrender.com/api/auth/register
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"full_name\": \"Live Admin\",\r
+
+    \    \"email\": \"admin@rophine.com\",\r
+
+    \    \"password\": \"admin123\",\r
+
+    \    \"role\": \"Admin\"\r
+
+    }"
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      // Test 1: Successful registration returns 201
+      pm.test("Status is 201 Created", function () {
+          pm.response.to.have.status(201);
+      });
+
+      // Test 2: Response has a JSON body
+      pm.test("Response is JSON", function () {
+          pm.response.to.be.json;
+      });
+
+      // Test 3: Response contains a success message
+      pm.test("Response has success message", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("message");
+          pm.expect(json.message).to.include("registered");
+      });
+
+      // Test 4: Response contains a userId
+      pm.test("Response contains userId", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("userId");
+          pm.expect(json.userId).to.be.a("number");
+      });
+
+      // Test 5: Handle duplicate registration gracefully
+      pm.test("Duplicate user returns 400 with error message", function () {
+          if (pm.response.code === 400) {
+              const json = pm.response.json();
+              pm.expect(json).to.have.property("message");
+              pm.expect(json.message).to.include("exists");
+          }
+      });
