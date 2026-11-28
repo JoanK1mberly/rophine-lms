@@ -132,7 +132,6 @@ app.post('/api/transactions/issue', async (req, res) => {
         res.status(500).json({ message: "Server error while issuing book" });
     }
 });
-});
 app.get('/api/transactions/my-books/:user_id', async (req, res) => {
     try {
         const user_id = req.params.user_id;
