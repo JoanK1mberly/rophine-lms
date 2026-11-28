@@ -151,31 +151,39 @@ app.get('/api/transactions/my-books/:user_id', async (req, res) => {
 
 app.put('/api/transactions/return/:transaction_id', async (req, res) => {
     try {
-        const transaction_id = req.params.transaction_id;
+        const { transaction_id } = req.params;
 
-        const [transactions] = await db.query('SELECT * FROM Transactions WHERE transaction_id = ? AND status = "Issued"', [transaction_id]);
-        
+        const [transactions] = await db.query(
+            'SELECT book_id, status FROM Transactions WHERE transaction_id = ?', 
+            [transaction_id]
+        );
+
         if (transactions.length === 0) {
-            return res.status(404).json({ message: "Active transaction not found" });
+            return res.status(404).json({ message: "Transaction not found" });
+        }
+
+        if (transactions[0].status === 'Returned') {
+            return res.status(400).json({ message: "This book has already been returned" });
         }
 
         const book_id = transactions[0].book_id;
-        const return_date = new Date().toISOString().slice(0, 10);
 
         await db.query(
-            'UPDATE Transactions SET status = "Returned", return_date = ? WHERE transaction_id = ?',
-            [return_date, transaction_id]
+            "UPDATE Transactions SET status = 'Returned' WHERE transaction_id = ?",
+            [transaction_id]
         );
 
-        await db.query('UPDATE Books SET available_copies = available_copies + 1 WHERE book_id = ?', [book_id]);
+        await db.query(
+            'UPDATE Books SET available_copies = available_copies + 1 WHERE book_id = ?',
+            [book_id]
+        );
 
         res.status(200).json({ message: "Book returned successfully!" });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Server error during book return" });
+        res.status(500).json({ message: "Server error while returning book" });
     }
 });
-
 app.get('/api/books/search', async (req, res) => {
     try {
         const query = req.query.q; 
