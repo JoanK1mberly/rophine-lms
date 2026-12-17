@@ -57,7 +57,7 @@ async function searchBooks() {
         const response = await fetch(`https://rophine-lms.onrender.com/api/books/search?q=${query}`);
         const books = await response.json();
 
-        resultsDiv.innerHTML = ''; // Clear previous results
+        resultsDiv.innerHTML = ''; 
 
         if (books.length === 0) {
             resultsDiv.innerHTML = '<p>No books found matching your search.</p>';
