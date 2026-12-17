@@ -3,14 +3,18 @@ const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const db = require('./db'); 
+const path = require('path');
+const db = require('./db');
 
 const app = express();
 
-app.use(cors()); 
-app.use(express.json()); 
+app.use(cors());
+app.use(express.json());
 
-app.get('/', (req, res) => {
+// Serve frontend files from ../frontend
+app.use(express.static(path.join(__dirname, '../frontend')));
+
+app.get('/api', (req, res) => {
     res.send('Rophine Library API is running!');
 });
 
@@ -29,7 +33,7 @@ app.post('/api/auth/register', async (req, res) => {
             'INSERT INTO Users (full_name, email, password, role) VALUES (?, ?, ?, ?)',
             [full_name, email, hashedPassword, userRole]
         );
-       res.status(201).json({ message: "User registered successfully!", userId: result.insertId });
+        res.status(201).json({ message: "User registered successfully!", userId: result.insertId });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: "Server error during registration" });
@@ -40,26 +44,26 @@ app.post('/api/auth/login', async (req, res) => {
     try {
         const { email, password } = req.body;
 
-      const [users] = await db.query('SELECT * FROM Users WHERE email = ?', [email]);
+        const [users] = await db.query('SELECT * FROM Users WHERE email = ?', [email]);
         if (users.length === 0) {
             return res.status(400).json({ message: "Invalid email or password" });
         }
         const user = users[0];
-       const validPassword = await bcrypt.compare(password, user.password);
+        const validPassword = await bcrypt.compare(password, user.password);
         if (!validPassword) {
             return res.status(400).json({ message: "Invalid email or password" });
         }
-         const token = jwt.sign(
-            { id: user.user_id, role: user.role, name: user.full_name }, 
-            process.env.JWT_SECRET, 
+        const token = jwt.sign(
+            { id: user.user_id, role: user.role, name: user.full_name },
+            process.env.JWT_SECRET,
             { expiresIn: '1d' }
         );
 
-        res.status(200).json({ 
-            message: "Login successful", 
+        res.status(200).json({
+            message: "Login successful",
             token: token,
             user: { id: user.user_id, name: user.full_name, role: user.role }
-            });
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: "Server error during login" });
@@ -92,6 +96,24 @@ app.get('/api/books', async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: "Server error while fetching books" });
+    }
+});
+
+app.get('/api/books/search', async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) {
+            return res.status(400).json({ message: "Search query is required" });
+        }
+
+        const [books] = await db.query(
+            'SELECT * FROM Books WHERE title LIKE ? OR author LIKE ?',
+            [`%${query}%`, `%${query}%`]
+        );
+        res.status(200).json(books);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Server error during search" });
     }
 });
 
@@ -132,6 +154,7 @@ app.post('/api/transactions/issue', async (req, res) => {
         res.status(500).json({ message: "Server error while issuing book" });
     }
 });
+
 app.get('/api/transactions/my-books/:user_id', async (req, res) => {
     try {
         const user_id = req.params.user_id;
@@ -154,7 +177,7 @@ app.put('/api/transactions/return/:transaction_id', async (req, res) => {
         const { transaction_id } = req.params;
 
         const [transactions] = await db.query(
-            'SELECT book_id, status FROM Transactions WHERE transaction_id = ?', 
+            'SELECT book_id, status FROM Transactions WHERE transaction_id = ?',
             [transaction_id]
         );
 
@@ -184,27 +207,6 @@ app.put('/api/transactions/return/:transaction_id', async (req, res) => {
         res.status(500).json({ message: "Server error while returning book" });
     }
 });
-app.get('/api/books/search', async (req, res) => {
-    try {
-        const query = req.query.q; 
-        if (!query) {
-            return res.status(400).json({ message: "Search query is required" });
-        }
-
-        const [books] = await db.query(
-            'SELECT * FROM Books WHERE title LIKE ? OR author LIKE ?',
-            [`%${query}%`, `%${query}%`]
-        );
-        res.status(200).json(books);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Server error during search" });
-    }
-});
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
 
 app.get('/api/transactions/active', async (req, res) => {
     try {
@@ -221,4 +223,9 @@ app.get('/api/transactions/active', async (req, res) => {
         console.error(error);
         res.status(500).json({ message: "Server error fetching active loans" });
     }
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
 });
